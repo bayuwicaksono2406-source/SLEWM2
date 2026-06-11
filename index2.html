@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aplikasi Persamaan Garis Lurus</title>
+  <style>
+    :root{
+      --bg:#f6f8fc;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --primary:#2563eb;
+      --primary-2:#1d4ed8;
+      --ok:#0f766e;
+      --warn:#b45309;
+      --border:#dbe3f0;
+      --shadow:0 10px 30px rgba(15,23,42,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg,#eef4ff 0%, #f8fbff 100%);
+      color:var(--text);
+    }
+    header{
+      padding:24px 16px 12px;
+      text-align:center;
+    }
+    header h1{
+      margin:0;
+      font-size:clamp(24px,3vw,34px);
+      color:#0f172a;
+    }
+    header p{margin:8px 0 0;color:var(--muted)}
+    .container{
+      max-width:1400px;
+      margin:0 auto;
+      padding:16px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:16px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    .section-title{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:12px;margin-bottom:12px;
+    }
+    .section-title h2{margin:0;font-size:20px}
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;
+      background:#eaf1ff;color:var(--primary);
+      border:1px solid #d5e2ff;padding:6px 10px;border-radius:999px;
+      font-size:12px;font-weight:700;
+    }
+    .tabs{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:8px;
+      margin-bottom:14px;
+    }
+    .tab-btn{
+      border:1px solid var(--border);
+      background:#f8fbff;
+      color:#0f172a;
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:700;
+      transition:.2s;
+      text-align:left;
+      line-height:1.25;
+      min-height:52px;
+    }
+    .tab-btn:hover{transform:translateY(-1px);border-color:#bcd0ff}
+    .tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+    }
+    .field{display:flex;flex-direction:column;gap:6px}
+    label{font-size:13px;color:#334155;font-weight:700}
+    input, select, textarea{
+      width:100%;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:11px 12px;
+      font-size:15px;
+      outline:none;
+      transition:.2s;
+      background:#fff;
+      color:var(--text);
+    }
+    textarea{min-height:92px;resize:vertical}
+    input:focus, select:focus, textarea:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(37,99,235,.08)}
+    .full{grid-column:1/-1}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    button.action{
+      border:none;
+      background:var(--primary);
+      color:#fff;
+      padding:11px 15px;
+      border-radius:12px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.2s;
+    }
+    button.action:hover{background:var(--primary-2);transform:translateY(-1px)}
+    button.secondary{
+      background:#eef2ff;
+      color:#3730a3;
+      border:1px solid #d6ddff;
+    }
+    .output{
+      margin-top:14px;
+      display:grid;
+      gap:12px;
+    }
+    .result-box{
+      background:#f8fbff;
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:14px;
+      white-space:pre-wrap;
+      line-height:1.6;
+    }
+    .result-box strong{color:#0f172a}
+    .graph-wrap{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+    canvas{
+      width:100%;
+      height:420px;
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:#fff;
+    }
+    @media (max-width:1100px){
+      .container{grid-template-columns:1fr}
+    }
+    @media (max-width:720px){
+      .tabs{grid-template-columns:1fr}
+      .form-grid{grid-template-columns:1fr}
+      canvas{height:320px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>SLEWM (Straight Line Equation by Wicaksono Math)</h1>
+  <p>Aplikasi Penyelesaian Persamaan Garis Lurus</p>
+</header>
+
+<div class="container">
+  <section class="card">
+    <div class="section-title">
+      <h2>Menu Penyelesaian</h2>
+      <span class="badge">Input dapat berupa bilangan bulat, pecahan, atau desimal. Contoh: 2, -3, 1/2, -3/4, 2.5, -1.5</span>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+
+    <div id="formArea"></div>
+
+    <div class="actions">
+      <button class="action" onclick="solveCurrent()">Hitung dan Tampilkan Solusi</button>
+      <button class="action secondary" onclick="clearCurrent()">Bersihkan</button>
+    </div>
+
+    <div class="output">
+      <div class="result-box" id="solutionBox">Hasil penyelesaian akan muncul di sini.</div>
+      <div class="graph-wrap">
+        <canvas id="graph" width="900" height="420"></canvas>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// =========================
+// FRACTION HELPERS
+// =========================
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a||1; }
+function lcm(a,b){ return Math.abs(a*b)/gcd(a,b); }
+function isIntegerString(s){ return /^-?\d+$/.test(s); }
+function toFraction(input){
+  console.log("toFraction menerima:", input);
+  if (input instanceof Fraction) return input;
+  if (typeof input === 'number' && Number.isFinite(input)) return Fraction.fromNumber(input);
+  let s = String(input ?? '').trim();
+  if (!s) throw new Error('Input kosong.');
+  s = s.replace(/\s+/g,'');
+  if (s.includes('/')){
+    const parts = s.split('/');
+    if (parts.length !== 2) throw new Error('Format pecahan tidak valid.');
+    return new Fraction(BigInt(parts[0]), BigInt(parts[1]));
+  }
+  if (s.includes('.')) return Fraction.fromDecimalString(s);
+  if (!/^[+-]?\d+$/.test(s)) throw new Error('Masukkan bilangan pecahan atau desimal yang valid.');
+  return new Fraction(BigInt(s.replace('+','')), 1n);
+}
+
+class Fraction {
+  constructor(n, d=1n){
+    n = BigInt(n); d = BigInt(d);
+    if (d === 0n) throw new Error('Penyebut tidak boleh nol.');
+    if (d < 0n){ n = -n; d = -d; }
+    const g = BigInt(gcd(Number(n), Number(d)));
+    this.n = n / g;
+    this.d = d / g;
+  }
+  static fromNumber(x){
+    if (!Number.isFinite(x)) throw new Error('Angka tidak valid.');
+    return Fraction.fromDecimalString(String(x));
+  }
+  static fromDecimalString(s){
+    if (!s.includes('.')) return new Fraction(BigInt(s),1n);
+    const neg = s.startsWith('-');
+    if (neg) s = s.slice(1);
+    const [a,b=''] = s.split('.');
+    const den = 10n ** BigInt(b.length);
+    const num = BigInt(a || '0') * den + BigInt(b || '0');
+    return new Fraction(neg ? -num : num, den);
+  }
+  clone(){ return new Fraction(this.n, this.d); }
+  add(o){ o=toFraction(o); return new Fraction(this.n*o.d + o.n*this.d, this.d*o.d); }
+  sub(o){ o=toFraction(o); return new Fraction(this.n*o.d - o.n*this.d, this.d*o.d); }
+  mul(o){ o=toFraction(o); return new Fraction(this.n*o.n, this.d*o.d); }
+  div(o){ o=toFraction(o); return new Fraction(this.n*o.d, this.d*o.n); }
+  neg(){ return new Fraction(-this.n, this.d); }
+  abs(){ return this.n < 0n ? this.neg() : this.clone(); }
+  isZero(){ return this.n === 0n; }
+  isOne(){ return this.n === this.d; }
+  value(){ return Number(this.n) / Number(this.d); }
+  toString(){
+    if (this.d === 1n) return String(this.n);
+    return `${this.n}/${this.d}`;
+  }
+  equals(o){ o=toFraction(o); return this.n === o.n && this.d === o.d; }
+}
+
+function fracToLatexLike(f){ return toFraction(f).toString(); }
+function fracToFloat(f){ return toFraction(f).value(); }
+function fmtSignedFraction(f){
+  f = toFraction(f);
+  return f.n < 0n ? `- ${f.abs().toString()}` : `+ ${f.toString()}`;
+}
+function fmtSlope(m){
+  m = toFraction(m);
+  if (m.d === 1n) return m.n === 1n ? 'x' : m.n === -1n ? '-x' : `${m.toString()}x`;
+  if (m.n === 1n) return `1/${m.d}x`;
+  if (m.n === -1n) return `-1/${m.d}x`;
+  return `${m.toString()}x`;
+}
+function fmtLineY(mx, b){
+  const m = toFraction(mx), c = toFraction(b);
+  let s = 'y = ';
+  if (m.isZero()) s += c.toString();
+  else s += fmtSlope(m);
+  if (!c.isZero()) s += ` ${c.n < 0n ? '-' : '+'} ${c.abs().toString()}`;
+  return s;
+}
+function pointStr(x,y){ return `(${toFraction(x).toString()}, ${toFraction(y).toString()})`; }
+function safeNumber(v){ const n = Number(v); return Number.isFinite(n) ? n : 0; }
+
+function simplifyFraction(num, den){
+  const f = new Fraction(num, den);
+  return f;
+}
+
+// =========================
+// LINE PARSING
+// =========================
+function normalizeEquation(str){
+  return String(str||'').replace(/\s+/g,'').replace(/×/g,'x').replace(/−/g,'-').replace(/–/g,'-');
+}
+
+function parseLinearEquation(input){
+
+    let s = String(input || '')
+        .replace(/\s+/g,'')
+        .replace(/×/g,'x')
+        .replace(/−/g,'-')
+        .replace(/–/g,'-');
+
+    const match = s.match(
+        /^y=([+-]?(?:\d+\/\d+|\d*\.\d+|\d+)?)x(?:([+-](?:\d+\/\d+|\d*\.\d+|\d+)))?$/
+    );
+
+    if(!match){
+        throw new Error(
+            "Format harus seperti y=2x+5"
+        );
+    }
+
+    let mStr = match[1];
+
+    if(mStr === '' || mStr === '+'){
+        mStr = '1';
+    }
+
+    if(mStr === '-'){
+        mStr = '-1';
+    }
+
+    const m = toFraction(mStr);
+
+    const b = match[2]
+        ? toFraction(match[2])
+        : new Fraction(0n,1n);
+
+    return {
+        m,
+        b,
+        form:'slope-intercept'
+    };
+}
+
+function lineFromTwoPoints(x1,y1,x2,y2){
+  x1=toFraction(x1); y1=toFraction(y1); x2=toFraction(x2); y2=toFraction(y2);
+  const dx = x2.sub(x1);
+  if (dx.isZero()) throw new Error('Titik tidak boleh memiliki x yang sama (garis vertikal).');
+  const m = y2.sub(y1).div(dx);
+  const b = y1.sub(m.mul(x1));
+  return {m,b};
+}
+
+function lineThroughPointSlope(x1,y1,m){
+  x1=toFraction(x1); y1=toFraction(y1); m=toFraction(m);
+  const b = y1.sub(m.mul(x1));
+  return {m,b};
+}
+
+function lineParallelTo(eqStr, x1, y1){
+  const ref = parseLinearEquation(eqStr);
+  if (ref.vertical) throw new Error('Garis acuan vertikal belum didukung untuk menu ini.');
+  return lineThroughPointSlope(x1,y1,ref.m);
+}
+
+function linePerpendicularTo(eqStr, x1, y1){
+  const ref = parseLinearEquation(eqStr);
+  if (ref.vertical) return {m:new Fraction(0n,1n), b:toFraction(y1)};
+  if (ref.m.isZero()) throw new Error('Garis acuan horizontal, maka garis tegak lurus adalah garis vertikal. Menu ini fokus pada y = mx + b.');
+  const m = new Fraction(-ref.m.d, ref.m.n); // negative reciprocal
+  return lineThroughPointSlope(x1,y1,m);
+}
+
+// =========================
+// GRAPH
+// =========================
+function drawGraph(canvas, line, anchors=[], title=''){
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0,0,W,H);
+
+  // Determine range from anchors and line intersections
+  let pts = anchors.map(p => ({x:fracToFloat(p.x), y:fracToFloat(p.y)}));
+  const m = toFraction(line.m), b = toFraction(line.b);
+
+  // Add intercepts and sample points for better scaling
+  if (!m.isZero()){
+    pts.push({x:0, y:fracToFloat(b)});
+    pts.push({x:1, y:fracToFloat(m.add(b))});
+    pts.push({x:-1, y:fracToFloat(b.sub(m))});
+    const xInt = b.neg().div(m);
+    if (Number.isFinite(xInt.value())) pts.push({x:xInt.value(), y:0});
+  } else {
+    pts.push({x:0, y:fracToFloat(b)});
+    pts.push({x:1, y:fracToFloat(b)});
+  }
+
+  let xs = pts.map(p=>p.x).filter(Number.isFinite);
+  let ys = pts.map(p=>p.y).filter(Number.isFinite);
+  let xmin = Math.min(...xs, -5), xmax = Math.max(...xs, 5), ymin = Math.min(...ys, -5), ymax = Math.max(...ys, 5);
+  const padX = Math.max(2, (xmax - xmin) * 0.25 || 2);
+  const padY = Math.max(2, (ymax - ymin) * 0.25 || 2);
+  xmin -= padX; xmax += padX; ymin -= padY; ymax += padY;
+  if (xmin === xmax){ xmin -= 5; xmax += 5; }
+  if (ymin === ymax){ ymin -= 5; ymax += 5; }
+  xmin = Math.floor(xmin)-1; xmax = Math.ceil(xmax)+1; ymin = Math.floor(ymin)-1; ymax = Math.ceil(ymax)+1;
+
+  const margin = 42;
+  const plotW = W - margin*2;
+  const plotH = H - margin*2;
+  const sx = plotW / (xmax - xmin);
+  const sy = plotH / (ymax - ymin);
+  const X = x => margin + (x - xmin) * sx;
+  const Y = y => H - margin - (y - ymin) * sy;
+
+  // Grid
+  ctx.strokeStyle = '#e5e7eb';
+  ctx.lineWidth = 1;
+  ctx.font = '12px Arial';
+  ctx.fillStyle = '#64748b';
+  for (let x = Math.ceil(xmin); x <= xmax; x++){
+    const px = X(x);
+    ctx.beginPath(); ctx.moveTo(px, margin); ctx.lineTo(px, H-margin); ctx.stroke();
+    ctx.fillText(String(x), px-4, H-margin+16);
+  }
+  for (let y = Math.ceil(ymin); y <= ymax; y++){
+    const py = Y(y);
+    ctx.beginPath(); ctx.moveTo(margin, py); ctx.lineTo(W-margin, py); ctx.stroke();
+    if (y !== 0) ctx.fillText(String(y), 8, py+4);
+  }
+
+  // Axes
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2;
+  if (xmin <= 0 && xmax >= 0){
+    ctx.beginPath(); ctx.moveTo(X(0), margin); ctx.lineTo(X(0), H-margin); ctx.stroke();
+  }
+  if (ymin <= 0 && ymax >= 0){
+    ctx.beginPath(); ctx.moveTo(margin, Y(0)); ctx.lineTo(W-margin, Y(0)); ctx.stroke();
+  }
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('x', W - 20, Y(0) - 8);
+  ctx.fillText('y', X(0) + 8, 16);
+
+  // Line
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  if (!m.isZero()){
+    const yLeft = fracToFloat(m.mul(xmin).add(b));
+    const yRight = fracToFloat(m.mul(xmax).add(b));
+    ctx.moveTo(X(xmin), Y(yLeft));
+    ctx.lineTo(X(xmax), Y(yRight));
+  } else {
+    const y0 = fracToFloat(b);
+    ctx.moveTo(X(xmin), Y(y0));
+    ctx.lineTo(X(xmax), Y(y0));
+  }
+  ctx.stroke();
+
+  // Anchor points
+  anchors.forEach((p,i)=>{
+    const x = fracToFloat(p.x), y = fracToFloat(p.y);
+    const px = X(x), py = Y(y);
+    ctx.fillStyle = i===0 ? '#dc2626' : '#16a34a';
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText(`P${i+1}${pointStr(p.x,p.y)}`, px+8, py-8);
+  });
+
+  // Title
+  if (title){
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 16px Arial';
+    ctx.fillText(title, 12, 22);
+  }
+}
+
+function lineToStandard(m,b){
+  m = toFraction(m); b = toFraction(b);
+  // y = mx + b -> mx - y = -b
+  // Convert to integer-like by common denominator LCM
+  const den = lcm(Number(m.d), Number(b.d));
+  const A = BigInt(den) * m.n / m.d;
+  const B = -BigInt(den);
+  const C = -BigInt(den) * b.n / b.d;
+  // Simplify by gcd
+  const g = gcd(Number(A), gcd(Number(B), Number(C)));
+  const a = BigInt(A)/BigInt(g), bb = BigInt(B)/BigInt(g), c = BigInt(C)/BigInt(g);
+  return {A:a, B:bb, C:c};
+}
+
+function standardToString(A,B,C){
+  // Ax + By = C
+  const a = BigInt(A), b = BigInt(B), c = BigInt(C);
+  const signPart = (coef, variable, isFirst=false)=>{
+    if (coef === 0n) return '';
+    const abs = coef < 0n ? -coef : coef;
+    const term = abs === 1n ? variable : `${abs}${variable}`;
+    if (isFirst) return coef < 0n ? `-${term}` : term;
+    return coef < 0n ? ` - ${term}` : ` + ${term}`;
+  };
+  let s = '';
+  s += signPart(a, 'x', true);
+  s += signPart(b, 'y', s !== '');
+  if (!s) s = '0';
+  s += ` = ${c}`;
+  return s.replace(/\+ -/g,'-');
+}
+
+// =========================
+// SOLVERS
+// =========================
+function solveMenu(type, data){
+  let steps = [];
+  let line, anchors = [];
+  let answer = '';
+  switch(type){
+    case 'gradien_dua_titik': {
+      const x1=toFraction(data.x1), y1=toFraction(data.y1), x2=toFraction(data.x2), y2=toFraction(data.y2);
+      const m = y2.sub(y1).div(x2.sub(x1));
+      steps.push(`Rumus gradien: m = (y2 - y1) / (x2 - x1)`);
+      steps.push(`Substitusi: m = (${y2.toString()} - ${y1.toString()}) / (${x2.toString()} - ${x1.toString()})`);
+      steps.push(`m = ${m.toString()}`);
+      answer = `Gradien = ${m.toString()}`;
+      const b = y1.sub(m.mul(x1));
+      line = {m, b};
+      anchors = [{x:x1,y:y1},{x:x2,y:y2}];
+      break;
+    }
+    case 'melalui_titik_pusat_gradien': {
+      const m = toFraction(data.m);
+      steps.push(`Garis melalui titik pusat (0,0), maka bentuknya y = mx.`);
+      steps.push(`Substitusi gradien m = ${m.toString()}.`);
+      steps.push(`Persamaan: y = ${fmtSlope(m)}`);
+      line = {m, b:new Fraction(0n,1n)};
+      answer = `y = ${fmtSlope(m)}`;
+      break;
+    }
+    case 'melalui_titik_gradien': {
+      const x=toFraction(data.x), y=toFraction(data.y), m=toFraction(data.m);
+      const b = y.sub(m.mul(x));
+      steps.push(`Gunakan rumus titik-gradien: y - y1 = m(x - x1)`);
+      steps.push(`Substitusi titik ${pointStr(x,y)} dan gradien ${m.toString()}.`);
+      steps.push(`y - ${y.toString()} = ${m.toString()}(x - ${x.toString()})`);
+      steps.push(`Sederhanakan menjadi y = ${fmtSlope(m)} ${b.isZero() ? '' : (b.n < 0n ? '- ' + b.abs().toString() : '+ ' + b.toString())}`.trim());
+      line = {m,b};
+      answer = fmtLineY(m,b);
+      anchors = [{x,y}];
+      break;
+    }
+    case 'dua_titik': {
+      const x1=toFraction(data.x1), y1=toFraction(data.y1), x2=toFraction(data.x2), y2=toFraction(data.y2);
+      const m = y2.sub(y1).div(x2.sub(x1));
+      const b = y1.sub(m.mul(x1));
+      steps.push(`Cari gradien dulu.`);
+      steps.push(`m = (${y2.toString()} - ${y1.toString()}) / (${x2.toString()} - ${x1.toString()}) = ${m.toString()}`);
+      steps.push(`Gunakan salah satu titik ke bentuk y = mx + b.`);
+      steps.push(`Substitusi titik ${pointStr(x1,y1)}: ${y1.toString()} = ${m.toString()}(${x1.toString()}) + b`);
+      steps.push(`b = ${b.toString()}`);
+      steps.push(`Persamaan garis: ${fmtLineY(m,b)}`);
+      line = {m,b};
+      answer = fmtLineY(m,b);
+      anchors = [{x:x1,y:y1},{x:x2,y:y2}];
+      break;
+    }
+    case 'memotong_sumbu_x': {
+      const xInt=toFraction(data.xInt), m=toFraction(data.m);
+      const b = m.mul(xInt).neg();
+      steps.push(`Titik potong sumbu x adalah (${xInt.toString()}, 0).`);
+      steps.push(`Gunakan y = mx + b.`);
+      steps.push(`0 = ${m.toString()}(${xInt.toString()}) + b`);
+      steps.push(`b = ${b.toString()}`);
+      steps.push(`Persamaan garis: ${fmtLineY(m,b)}`);
+      line = {m,b};
+      answer = fmtLineY(m,b);
+      anchors = [{x:xInt,y:new Fraction(0n,1n)}];
+      break;
+    }
+    case 'memotong_sumbu_y': {
+      const yInt=toFraction(data.yInt), m=toFraction(data.m);
+      const b = yInt;
+      steps.push(`Titik potong sumbu y adalah (0, ${yInt.toString()}).`);
+      steps.push(`Pada bentuk y = mx + b, nilai b sama dengan titik potong sumbu y.`);
+      steps.push(`Persamaan garis: ${fmtLineY(m,b)}`);
+      line = {m,b};
+      answer = fmtLineY(m,b);
+      anchors = [{x:new Fraction(0n,1n),y:yInt}];
+      break;
+    }
+    case 'memotong_dua_sumbu': {
+      const xInt=toFraction(data.xInt), yInt=toFraction(data.yInt);
+      steps.push(`Titik potong sumbu x: (${xInt.toString()}, 0) dan sumbu y: (0, ${yInt.toString()}).`);
+      steps.push(`Gunakan bentuk potong: x/a + y/b = 1`);
+      steps.push(`Substitusi a = ${xInt.toString()} dan b = ${yInt.toString()}.`);
+      const den = lcm(Number(xInt.d), Number(yInt.d));
+      const A = toFraction(1).div(xInt);
+      const B = toFraction(1).div(yInt);
+      // Convert to standard integer form from x/a+y/b=1 => b x + a y = ab
+      const Aeq = yInt; const Beq = xInt; const Ceq = xInt.mul(yInt);
+      steps.push(`Bentuk persamaan: ${Aeq.toString()}x + ${Beq.toString()}y = ${Ceq.toString()}`);
+      line = lineFromTwoPoints(xInt, new Fraction(0n,1n), new Fraction(0n,1n), yInt);
+      answer = `${Aeq.toString()}x + ${Beq.toString()}y = ${Ceq.toString()}`;
+      anchors = [{x:xInt,y:new Fraction(0n,1n)},{x:new Fraction(0n,1n),y:yInt}];
+      break;
+    }
+    case 'sejajar': {
+      if(!data.ref.trim()){
+        throw new Error("Masukkan Persamaan garis acuan.");
+      }
+      console.log("Input garis acuan:", data.ref);
+      const ref = parseLinearEquation(data.ref);
+      const x=toFraction(data.x), y=toFraction(data.y);
+      const m = ref.vertical ? null : ref.m;
+      if (ref.vertical) throw new Error('Untuk garis sejajar, input referensi harus berupa y = mx + b atau ax + by = c.');
+      const b = y.sub(m.mul(x));
+      steps.push(`Garis sejajar memiliki gradien yang sama dengan garis acuan.`);
+      steps.push(`Garis acuan: ${data.ref}`);
+      steps.push(`Gradien acuan: m = ${m.toString()}`);
+      steps.push(`Melalui titik ${pointStr(x,y)}.`);
+      steps.push(`Persamaan garis: ${fmtLineY(m,b)}`);
+      line = {m,b};
+      answer = fmtLineY(m,b);
+      anchors = [{x,y}];
+      break;
+    }
+    case 'tegak_lurus': {
+      if(!data.ref.trim()){
+        throw new Error("Masukkan persamaan garis acuan.");
+      }
+      console.log("Input garis acuan:", data.ref);
+      const ref = parseLinearEquation(data.ref);
+      const x=toFraction(data.x), y=toFraction(data.y);
+      if (ref.vertical){
+        const m = new Fraction(0n,1n);
+        const b = y;
+        steps.push(`Garis acuan vertikal, maka garis tegak lurus menjadi horizontal.`);
+        steps.push(`Karena melalui titik ${pointStr(x,y)}, persamaan garis: y = ${y.toString()}`);
+        line = {m,b};
+        answer = `y = ${y.toString()}`;
+        anchors = [{x,y}];
+      } else {
+        if (ref.m.isZero()) throw new Error('Garis acuan horizontal menghasilkan garis tegak lurus vertikal; menu ini fokus pada bentuk y = mx + b.');
+        const m = new Fraction(-ref.m.d, ref.m.n);
+        const b = y.sub(m.mul(x));
+        steps.push(`Garis tegak lurus memiliki gradien negatif kebalikan.`);
+        steps.push(`Jika gradien garis acuan m = ${ref.m.toString()}, maka gradien tegak lurus = ${m.toString()}`);
+        steps.push(`Melalui titik ${pointStr(x,y)}.`);
+        steps.push(`Persamaan garis: ${fmtLineY(m,b)}`);
+        line = {m,b};
+        answer = fmtLineY(m,b);
+        anchors = [{x,y}];
+      }
+      break;
+    }
+    default:
+      throw new Error('Jenis soal tidak dikenali.');
+  }
+
+  return {steps, line, answer, anchors};
+}
+
+function formatEquationNice(line){
+  const m = toFraction(line.m), b = toFraction(line.b);
+  return fmtLineY(m,b);
+}
+
+function explainMenu(type, data, result){
+  let text = '';
+  text += `Jawaban akhir: ${result.answer}\n\n`;
+  text += result.steps.map((s,i)=>`${i+1}. ${s}`).join('\n');
+  return text;
+}
+
+// =========================
+// UI STATE
+// =========================
+const MENUS = [
+  {id:'gradien_dua_titik', label:'1. Menentukan gradien', fields:[
+    {k:'x1', label:'Titik 1 (x₁)', placeholder:'2'},
+    {k:'y1', label:'Titik 1 (y₁)', placeholder:'3'},
+    {k:'x2', label:'Titik 2 (x₂)', placeholder:'6'},
+    {k:'y2', label:'Titik 2 (y₂)', placeholder:'11'},
+  ]},
+  {id:'melalui_titik_pusat_gradien', label:'2. Melalui titik pusat', fields:[
+    {k:'m', label:'Gradien (m)', placeholder:'4'},
+  ]},
+  {id:'melalui_titik_gradien', label:'3. Melalui titik tertentu + gradien', fields:[
+    {k:'x', label:'Titik x', placeholder:'2'},
+    {k:'y', label:'Titik y', placeholder:'1'},
+    {k:'m', label:'Gradien (m)', placeholder:'3'},
+  ]},
+  {id:'dua_titik', label:'4. Melalui dua titik', fields:[
+    {k:'x1', label:'Titik 1 (x₁)', placeholder:'1'},
+    {k:'y1', label:'Titik 1 (y₁)', placeholder:'2'},
+    {k:'x2', label:'Titik 2 (x₂)', placeholder:'3'},
+    {k:'y2', label:'Titik 2 (y₂)', placeholder:'6'},
+  ]},
+  {id:'memotong_sumbu_x', label:'5. Memotong sumbu x', fields:[
+    {k:'xInt', label:'Titik potong sumbu x', placeholder:'5'},
+    {k:'m', label:'Gradien (m)', placeholder:'2'},
+  ]},
+  {id:'memotong_sumbu_y', label:'6. Memotong sumbu y', fields:[
+    {k:'yInt', label:'Titik potong sumbu y', placeholder:'7'},
+    {k:'m', label:'Gradien (m)', placeholder:'2'},
+  ]},
+  {id:'memotong_dua_sumbu', label:'7. Memotong kedua sumbu', fields:[
+    {k:'xInt', label:'Titik potong sumbu x', placeholder:'4'},
+    {k:'yInt', label:'Titik potong sumbu y', placeholder:'2'},
+  ]},
+  {id:'sejajar', label:'8. Sejajar garis lain', fields:[
+    {k:'ref', label:'Garis acuan', placeholder:'y=2x+5'},
+    {k:'x', label:'Titik x', placeholder:'1'},
+    {k:'y', label:'Titik y', placeholder:'0'},
+  ]},
+  {id:'tegak_lurus', label:'9. Tegak lurus garis lain', fields:[
+    {k:'ref', label:'Garis acuan', placeholder:'y=2x+1'},
+    {k:'x', label:'Titik x', placeholder:'2'},
+    {k:'y', label:'Titik y', placeholder:'0'},
+  ]},
+];
+
+let currentMenu = MENUS[0].id;
+
+function renderTabs(){
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = MENUS.map(m => `<button class="tab-btn ${m.id===currentMenu?'active':''}" onclick="setMenu('${m.id}')">${m.label}</button>`).join('');
+}
+
+function renderForm(){
+  const menu = MENUS.find(m => m.id === currentMenu);
+  const area = document.getElementById('formArea');
+  const formHtml = `
+    <div class="form-grid">
+      ${menu.fields.map(f => `
+        <div class="field ${menu.fields.length===1 || f.k==='ref' ? 'full':''}">
+          <label>${f.label}</label>
+          <input id="${f.k}" type="text" placeholder="${f.placeholder}" />
+        </div>
+      `).join('')}
+    </div>
+  `;
+  area.innerHTML = formHtml;
+}
+
+function setMenu(id){
+  currentMenu = id;
+  renderTabs();
+  renderForm();
+}
+
+function readField(id){
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+
+function setField(id, value){
+  const el = document.getElementById(id);
+  if (el) el.value = value;
+}
+
+function clearCurrent(){
+  const menu = MENUS.find(m => m.id===currentMenu);
+  menu.fields.forEach(f => setField(f.k, ''));
+  document.getElementById('solutionBox').textContent = 'Hasil penyelesaian akan muncul di sini.';
+  const canvas = document.getElementById('graph');
+  drawGraph(canvas, {m:new Fraction(1n,1n), b:new Fraction(0n,1n)}, [], 'Grafik');
+}
+
+function solveCurrent(){
+  try{
+    const data = {};
+    const menu = MENUS.find(m => m.id===currentMenu);
+    menu.fields.forEach(f => data[f.k] = readField(f.k));
+    const result = solveMenu(currentMenu, data);
+    document.getElementById('solutionBox').textContent = explainMenu(currentMenu, data, result);
+    const canvas = document.getElementById('graph');
+    drawGraph(canvas, result.line, result.anchors, `Menu: ${menu.label}`);
+  }catch(err){
+    document.getElementById('solutionBox').textContent = 'Terjadi kesalahan: ' + err.message;
+  }
+}
+
+// =========================
+// INITIALIZE
+// =========================
+renderTabs();
+renderForm();
+drawGraph(document.getElementById('graph'), {m:new Fraction(1n,1n), b:new Fraction(0n,1n)}, [], 'Grafik');
+</script>
+</body>
+</html>
